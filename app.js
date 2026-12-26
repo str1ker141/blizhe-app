@@ -640,9 +640,19 @@ function renderPhotos() {
 document.querySelectorAll('.polaroid').forEach(el => {
   el.addEventListener('click', () => {
     const slot = el.dataset.slot;
-    const input = document.getElementById('photo-file');
-    input.dataset.slot = slot;
-    input.click();
+    const photos = loadPhotos();
+    const src = photos[slot];
+
+    if (src) {
+      const lightbox = document.getElementById('lightbox');
+      const img = document.getElementById('lightbox-img');
+      img.src = src;
+      lightbox.classList.add('show');
+    } else {
+      const input = document.getElementById('photo-file');
+      input.dataset.slot = slot;
+      input.click();
+    }
   });
 });
 
@@ -665,6 +675,16 @@ document.getElementById('photo-file').addEventListener('change', async (e) => {
   }
 
   e.target.value = '';
+});
+
+document.getElementById('lightbox-close').addEventListener('click', () => {
+  document.getElementById('lightbox').classList.remove('show');
+});
+
+document.getElementById('lightbox').addEventListener('click', (e) => {
+  if (e.target.id === 'lightbox') {
+    document.getElementById('lightbox').classList.remove('show');
+  }
 });
 
 renderPhotos();
