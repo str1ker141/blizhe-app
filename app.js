@@ -383,22 +383,24 @@ chatInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') sendChat();
 });
 
-// --- Команды (локально только /help и /reset, остальное — в ИИ) ---
+// --- Команды ---
 async function handleCommand(text) {
   const lower = text.toLowerCase().trim();
 
   if (lower === '/help') {
-    addMessage(
-      'Команды:\n' +
-      '/help — список команд\n' +
-      '/games — идеи игр для пары\n' +
-      '/movies — идеи фильмов\n' +
-      '/questions — вопросы для сближения\n' +
-      '/date — идеи для свидания\n' +
-      '/reset — очистить чат\n\n' +
-      'А ещё просто пиши мне — я любовный куратор 💞',
-      'assistant'
-    );
+    const helpText = [
+      '📋 Команды:',
+      '1. /help — список команд',
+      '2. /games — идеи игр для пары',
+      '3. /movies — идеи фильмов',
+      '4. /questions — вопросы для сближения',
+      '5. /date — идеи для свидания',
+      '6. /reset — очистить чат',
+      '',
+      '💞 А ещё просто пиши мне — я любовный куратор.',
+    ].join('\n');
+
+    addMessage(helpText, 'assistant');
     return true;
   }
 
