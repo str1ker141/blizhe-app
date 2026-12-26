@@ -760,21 +760,61 @@ html, body, #app, .screen, .form-group input, .form-group textarea, .btn, .topba
 
 [data-theme="dark"] .chat-option:hover { color: #fff; }
 
-/* ===== ФОТО ВО ВКЛАДКЕ "СЕРДЕЧКО" ===== */
+/* ===== ФОТОДОСКА ВО ВКЛАДКЕ "СЕРДЕЧКО" ===== */
+.photo-board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 12px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.4), transparent 50%),
+    linear-gradient(135deg, #f3efe6, #e9e4d8);
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+  position: relative;
+  min-height: 200px;
+}
+
+[data-theme="dark"] .photo-board {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.06), transparent 50%),
+    linear-gradient(135deg, #1a1a22, #121218);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
 .photo-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
   width: 100%;
 }
 
 .photo-item {
   position: relative;
-  aspect-ratio: 1 / 1;
-  border-radius: 12px;
-  overflow: hidden;
-  background: var(--card);
-  border: 1.5px solid var(--border);
+  width: 90px;
+  height: 110px;
+  background: #fff;
+  padding: 6px 6px 22px;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.12),
+    0 1px 2px rgba(0, 0, 0, 0.08);
+  transform: rotate(var(--rot, -3deg));
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.photo-item:nth-child(even) { --rot: 2deg; }
+.photo-item:nth-child(3n)   { --rot: -4deg; }
+.photo-item:nth-child(4n)   { --rot: 3deg; }
+
+.photo-item:hover {
+  transform: rotate(0deg) scale(1.05);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+  z-index: 2;
 }
 
 .photo-item img {
@@ -782,30 +822,57 @@ html, body, #app, .screen, .form-group input, .form-group textarea, .btn, .topba
   height: 100%;
   object-fit: cover;
   display: block;
+  border-radius: 1px;
+  background: #eee;
+}
+
+.photo-item::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 26px;
+  height: 12px;
+  background: linear-gradient(135deg, #f5d76e, #e8c84f);
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  opacity: 0.9;
 }
 
 .photo-remove {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 22px;
-  height: 22px;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   border: none;
   background: rgba(0, 0, 0, 0.6);
   color: #fff;
-  font-size: 12px;
+  font-size: 11px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s;
+  z-index: 3;
 }
 
+.photo-item:hover .photo-remove { opacity: 1; }
 .photo-remove:hover { background: var(--danger); }
 
 .photo-empty {
   color: var(--muted);
   font-size: 14px;
-  padding: 20px 0;
+  padding: 30px 0;
   text-align: center;
+  width: 100%;
+}
+
+[data-theme="dark"] .photo-item { background: #2a2a35; }
+
+[data-theme="dark"] .photo-item::before {
+  background: linear-gradient(135deg, #b8a24a, #a08a3c);
 }
