@@ -342,7 +342,8 @@ function addMessage(text, who = 'assistant') {
     .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
     .replace(/^-\s?(.+)$/gm, '• $1')
     .replace(/^\*\s?(.+)$/gm, '• $1')
-    .replace(/\n/g, '<br>');
+    .replace(/\n/g, '<br>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
 
   div.innerHTML = html;
   chatMessages.appendChild(div);
@@ -395,7 +396,7 @@ const YEAR_OPTIONS = [
 const RAVE_TEXT = [
   '🎬 Для совместного просмотра рекомендую приложение Rave:',
   '',
-  '1. Откройте rave.io на компьютере или скачайте приложение из Google Play / RuStore на Android.',
+  '1. Откройте [rave.io](https://rave.io/ru) на компьютере или скачайте приложение из Google Play / RuStore на Android.',
   '2. Зарегистрируйтесь — по почте или через соцсети.',
   '3. Создайте комнату и выберите, что смотрите: YouTube, VK Видео и другие.',
   '4. Скопируйте ссылку-приглашение и отправьте друзьям.',
@@ -404,7 +405,7 @@ const RAVE_TEXT = [
   '⚠️ На iPhone приложение недоступно — Apple удалила Rave из App Store, остаётся только браузер на сайте.',
 ].join('\n');
 
-let chatState = { mode: 'idle', genre: null };
+let chatState = { mode: 'idle', genre: null, raveShown: false };
 
 function addOptions(options) {
   const row = document.createElement('div');
@@ -451,14 +452,21 @@ async function handleCommand(text) {
     return true;
   }
 
-  // /movies → сначала Rave, потом жанры
+  // /movies → Rave (один раз), потом жанры
   if (lower === '/movies' || lower === 'фильмы') {
-    addMessage(RAVE_TEXT, 'assistant');
-    setTimeout(() => {
-      addMessage('Теперь выбери категорию фильмов 🎬', 'assistant');
+    if (!chatState.raveShown) {
+      addMessage(RAVE_TEXT, 'assistant');
+      chatState.raveShown = true;
+      setTimeout(() => {
+        addMessage('Теперь выбери категорию фильмов 🎬', 'assistant');
+        addOptions(MOVIE_GENRES);
+        chatState.mode = 'choose_movie_genre';
+      }, 1500);
+    } else {
+      addMessage('Выбери категорию фильмов 🎬', 'assistant');
       addOptions(MOVIE_GENRES);
       chatState.mode = 'choose_movie_genre';
-    }, 1500);
+    }
     return true;
   }
 
