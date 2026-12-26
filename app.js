@@ -455,7 +455,9 @@ async function handleCommand(text) {
       try {
         const reply = await askAgent(
           `Подбери 6-7 фильмов в жанре «${genre}» для просмотра вдвоём. ` +
-          `Для каждого фильма укажи название, год и оценку IMDb (например: 8.5). Кратко, списком.`
+          `Оформи НУМЕРОВАННЫМ списком (1., 2., 3. ...). ` +
+          `Для каждого фильма: название, год и оценка IMDb со звёздочкой (например: ⭐ 8.5). ` +
+          `Без вступлений и лишних слов.`
         );
         removeTyping(typing);
         addMessage(reply, 'assistant');
@@ -478,7 +480,8 @@ async function handleCommand(text) {
       const typing = showTyping();
       try {
         const reply = await askAgent(
-          `Подбери 6-7 игр в жанре «${genre}» для игры вдвоём. Кратко, списком.`
+          `Подбери 6-7 игр в жанре «${genre}» для игры вдвоём. ` +
+          `Оформи НУМЕРОВАННЫМ списком (1., 2., 3. ...). Без вступлений.`
         );
         removeTyping(typing);
         addMessage(reply, 'assistant');
