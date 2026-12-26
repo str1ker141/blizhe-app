@@ -386,8 +386,25 @@ chatInput.addEventListener('keydown', (e) => {
 // --- Категории фильмов и игр ---
 const MOVIE_GENRES = ['🎭 Комедии', '💔 Драмы', '🚀 Фантастика', '👻 Ужасы', '💕 Романтика', '🌸 Аниме'];
 const GAME_GENRES = ['🤝 Кооп', '⚔️ Соревновательные', '🧩 Головоломки', '📖 Сюжетные', '👻 Хорроры'];
+const YEAR_OPTIONS = [
+  { label: '🆕 Новый (в этом году)', query: '2026' },
+  { label: '📅 Средний (1–3 года назад)', query: '2022–2025' },
+  { label: '🎞️ Старый (более 5 лет назад)', query: 'до 2021' },
+];
 
-let chatState = { mode: 'idle' };
+const RAVE_TEXT = [
+  '🎬 Для совместного просмотра рекомендую приложение Rave:',
+  '',
+  '1. Откройте rave.io на компьютере или скачайте приложение из Google Play / RuStore на Android.',
+  '2. Зарегистрируйтесь — по почте или через соцсети.',
+  '3. Создайте комнату и выберите, что смотрите: YouTube, VK Видео и другие.',
+  '4. Скопируйте ссылку-приглашение и отправьте друзьям.',
+  '5. Смотрите вместе — видео синхронизировано у всех.',
+  '',
+  '⚠️ На iPhone приложение недоступно — Apple удалила Rave из App Store, остаётся только браузер на сайте.',
+].join('\n');
+
+let chatState = { mode: 'idle', genre: null };
 
 function addOptions(options) {
   const row = document.createElement('div');
@@ -395,12 +412,11 @@ function addOptions(options) {
   options.forEach(opt => {
     const btn = document.createElement('button');
     btn.className = 'chat-option';
-    btn.textContent = opt;
+    btn.textContent = typeof opt === 'string' ? opt : opt.label;
     btn.addEventListener('click', () => {
-      // Удаляем все кнопки категорий из чата
       document.querySelectorAll('.chat-options').forEach(el => el.remove());
-      // Отправляем жанр без эмодзи
-      chatInput.value = opt.replace(/^[^\s]+\s/, '');
+      const value = typeof opt === 'string' ? opt.replace(/^[^\s]+\s/, '') : opt.query;
+      chatInput.value = value;
       sendChat();
     });
     row.appendChild(btn);
@@ -435,10 +451,14 @@ async function handleCommand(text) {
     return true;
   }
 
+  // /movies → сначала Rave, потом жанры
   if (lower === '/movies' || lower === 'фильмы') {
-    addMessage('Выбери категорию фильмов 🎬', 'assistant');
-    addOptions(MOVIE_GENRES);
-    chatState.mode = 'choose_movie_genre';
+    addMessage(RAVE_TEXT, 'assistant');
+    setTimeout(() => {
+      addMessage('Теперь выбери категорию фильмов 🎬', 'assistant');
+      addOptions(MOVIE_GENRES);
+      chatState.mode = 'choose_movie_genre';
+    }, 1500);
     return true;
   }
 
@@ -449,20 +469,38 @@ async function handleCommand(text) {
     return true;
   }
 
-  // Выбор категории фильмов
+  // Выбор категории фильмов → потом «возраст»
   if (chatState.mode === 'choose_movie_genre') {
     const genre = MOVIE_GENRES.find(g => {
       const clean = g.replace(/^[^\s]+\s/, '').toLowerCase();
       return clean === lower || lower.includes(clean);
     });
     if (genre) {
+      chatState.genre = genre.replace(/^[^\s]+\s/, '');
+      chatState.mode = 'choose_movie_year';
+      addMessage(`Жанр: ${chatState.genre}. Теперь выбери возраст фильма 📅`, 'assistant');
+      addOptions(YEAR_OPTIONS);
+      return true;
+    }
+    addMessage('Не понял категорию 😅 Напиши /movies, чтобы выбрать заново.', 'assistant');
+    return true;
+  }
+
+  // Выбор возраста фильмов
+  if (chatState.mode === 'choose_movie_year') {
+    const yearOpt = YEAR_OPTIONS.find(y => {
+      const clean = y.label.replace(/^[^\s]+\s/, '').toLowerCase();
+      return clean === lower || lower.includes(clean) || y.query === lower;
+    });
+    if (yearOpt) {
       chatState.mode = 'idle';
-      const cleanGenre = genre.replace(/^[^\s]+\s/, '');
+      const genre = chatState.genre;
+      chatState.genre = null;
       const typing = showTyping();
       try {
         const reply = await askAgent(
-          `Подбери 6-7 фильмов в жанре «${cleanGenre}» для просмотра вдвоём. ` +
-          `Оформи НУМЕРОВАННЫМ списком (1., 2., 3. ...). ` +
+          `Подбери 6-7 фильмов в жанре «${genre}», ${yearOpt.label.toLowerCase()}, ` +
+          `для просмотра вдвоём. Оформи НУМЕРОВАННЫМ списком (1., 2., 3. ...). ` +
           `Для каждого фильма: название, год и оценка IMDb со звёздочкой (например: ⭐ 8.5). ` +
           `Без вступлений и лишних слов.`
         );
@@ -474,7 +512,7 @@ async function handleCommand(text) {
       }
       return true;
     }
-    addMessage('Не понял категорию 😅 Напиши /movies, чтобы выбрать заново.', 'assistant');
+    addMessage('Не понял выбор 😅 Выбери один из кнопок выше.', 'assistant');
     return true;
   }
 
