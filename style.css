@@ -762,72 +762,105 @@ html, body, #app, .screen, .form-group input, .form-group textarea, .btn, .topba
 
 /* ===== ФОТОДОСКА ВО ВКЛАДКЕ "СЕРДЕЧКО" ===== */
 .photo-board {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
   width: 100%;
-  padding: 16px 12px;
+  padding: 16px 12px 24px;
   background:
-    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.4), transparent 50%),
-    linear-gradient(135deg, #f3efe6, #e9e4d8);
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.35), transparent 50%),
+    linear-gradient(135deg, #e8e2d4, #d9d2c2);
   border-radius: 20px;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.08);
   position: relative;
-  min-height: 200px;
+  overflow: hidden;
+}
+
+.photo-board::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  pointer-events: none;
+  opacity: 0.6;
 }
 
 [data-theme="dark"] .photo-board {
   background:
-    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.06), transparent 50%),
-    linear-gradient(135deg, #1a1a22, #121218);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.05), transparent 50%),
+    linear-gradient(135deg, #1f1f28, #16161d);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
-.photo-grid {
-  display: flex;
-  flex-wrap: wrap;
+[data-theme="dark"] .photo-board::before {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  justify-content: center;
-  width: 100%;
+  position: relative;
+  z-index: 1;
 }
 
-.photo-item {
+.polaroid {
   position: relative;
-  width: 90px;
-  height: 110px;
+  aspect-ratio: 3 / 4;
   background: #fff;
   padding: 6px 6px 22px;
   box-shadow:
-    0 4px 10px rgba(0, 0, 0, 0.12),
-    0 1px 2px rgba(0, 0, 0, 0.08);
-  transform: rotate(var(--rot, -3deg));
+    0 4px 10px rgba(0, 0, 0, 0.15),
+    0 1px 2px rgba(0, 0, 0, 0.1);
+  transform: rotate(var(--rot, -2deg));
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   cursor: pointer;
   border-radius: 2px;
+  display: flex;
+  flex-direction: column;
 }
 
-.photo-item:nth-child(even) { --rot: 2deg; }
-.photo-item:nth-child(3n)   { --rot: -4deg; }
-.photo-item:nth-child(4n)   { --rot: 3deg; }
+.polaroid:nth-child(1) { --rot: -3deg; }
+.polaroid:nth-child(2) { --rot: 2deg; }
+.polaroid:nth-child(3) { --rot: -2deg; }
+.polaroid:nth-child(4) { --rot: 3deg; }
+.polaroid:nth-child(5) { --rot: -1deg; }
+.polaroid:nth-child(6) { --rot: 2deg; }
 
-.photo-item:hover {
+.polaroid:hover {
   transform: rotate(0deg) scale(1.05);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
   z-index: 2;
 }
 
-.photo-item img {
+.polaroid-photo {
+  flex: 1;
+  background: #f0f0f0;
+  border-radius: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.polaroid-photo.empty::after {
+  content: '+';
+  font-size: 28px;
+  color: #c0c0c0;
+  font-weight: 300;
+}
+
+.polaroid-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  border-radius: 1px;
-  background: #eee;
 }
 
-.photo-item::before {
-  content: '';
+.polaroid-tape {
   position: absolute;
   top: -6px;
   left: 50%;
@@ -838,41 +871,12 @@ html, body, #app, .screen, .form-group input, .form-group textarea, .btn, .topba
   border-radius: 2px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
   opacity: 0.9;
+  pointer-events: none;
 }
 
-.photo-remove {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(0, 0, 0, 0.6);
-  color: #fff;
-  font-size: 11px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.15s, background 0.15s;
-  z-index: 3;
-}
-
-.photo-item:hover .photo-remove { opacity: 1; }
-.photo-remove:hover { background: var(--danger); }
-
-.photo-empty {
-  color: var(--muted);
-  font-size: 14px;
-  padding: 30px 0;
-  text-align: center;
-  width: 100%;
-}
-
-[data-theme="dark"] .photo-item { background: #2a2a35; }
-
-[data-theme="dark"] .photo-item::before {
+[data-theme="dark"] .polaroid { background: #2a2a35; }
+[data-theme="dark"] .polaroid-photo { background: #1f1f29; }
+[data-theme="dark"] .polaroid-photo.empty::after { color: #4a4a5a; }
+[data-theme="dark"] .polaroid-tape {
   background: linear-gradient(135deg, #b8a24a, #a08a3c);
 }
