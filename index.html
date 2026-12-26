@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ближе — приложение</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div id="app">
+
+    <!-- Лоадер -->
+    <div id="loader" class="loader hidden">
+      <div class="spinner"></div>
+    </div>
+
+    <!-- Тост -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Приветствие -->
+    <section id="screen-welcome" class="screen active">
+      <div class="hero">
+        <div class="logo-mark">✦</div>
+        <h1>Ближе</h1>
+        <p class="subtitle">Помогает парам и друзьям сближаться</p>
+      </div>
+      <button class="btn btn-primary" id="btn-start">Начать</button>
+    </section>
+
+    <!-- Регистрация -->
+    <section id="screen-register" class="screen">
+      <header class="topbar">
+        <button class="btn-icon" id="btn-back-register">←</button>
+        <span class="topbar-title">Регистрация</span>
+        <div class="topbar-actions">
+          <button class="btn-icon" id="btn-theme-reg" title="Тема">🌙</button>
+        </div>
+      </header>
+
+      <form id="register-form" class="form">
+        <div class="form-group">
+          <label>Твой username из Telegram</label>
+          <input type="text" id="reg-username" readonly>
+          <p class="hint" id="username-hint"></p>
+        </div>
+
+        <div class="form-group">
+          <label>Введите ник</label>
+          <input type="text" id="reg-bot" placeholder="blizhe" autocomplete="off">
+          <p class="hint">Например: blizhe</p>
+        </div>
+
+        <div class="form-group">
+          <label>Описание профиля <span id="bio-counter" class="hint-inline">0/160</span></label>
+          <textarea id="reg-bio" placeholder="Расскажи о себе в двух словах..." maxlength="160" rows="3"></textarea>
+          <p class="hint">До 160 символов</p>
+        </div>
+
+        <div class="form-group">
+          <label>Аватар (необязательно)</label>
+          <div class="avatar-row">
+            <div class="avatar-preview small" id="avatar-preview">?</div>
+            <input type="file" id="avatar-file" accept="image/*" hidden>
+            <button type="button" class="btn btn-secondary btn-small" id="btn-upload-avatar">📷 Загрузить</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btn-register">Зарегистрироваться</button>
+      </form>
+    </section>
+
+    <!-- Профиль -->
+    <section id="screen-profile" class="screen">
+      <header class="topbar">
+        <button class="btn-icon" id="btn-edit" title="Редактировать">✎</button>
+        <span class="topbar-title">Профиль</span>
+        <div class="topbar-actions">
+          <button class="btn-icon" id="btn-theme" title="Тема">🌙</button>
+          <button class="btn-icon" id="btn-logout">⎋</button>
+        </div>
+      </header>
+
+      <div class="tt-profile">
+        <div class="tt-header">
+          <div class="tt-info">
+            <h2 id="profile-name">—</h2>
+            <p class="tt-username" id="profile-username">—</p>
+            <p class="tt-bio" id="profile-bio"></p>
+          </div>
+
+          <div class="avatar tt-avatar" id="profile-avatar">?</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
