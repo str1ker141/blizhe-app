@@ -4,7 +4,7 @@ if (tg) {
   tg.expand();
 }
 
-const API_URL = "https://alongside-gas-keenly.ngrok-free.dev";
+const API_URL = "https://blizhe-server.onrender.com";
 
 const screens = {
   welcome: document.getElementById('screen-welcome'),
