@@ -399,7 +399,8 @@ function addOptions(options) {
     btn.addEventListener('click', () => {
       // Удаляем все кнопки категорий из чата
       document.querySelectorAll('.chat-options').forEach(el => el.remove());
-      chatInput.value = opt.replace(/^[^\s]+\s/, ''); // убираем эмодзи
+      // Отправляем жанр без эмодзи
+      chatInput.value = opt.replace(/^[^\s]+\s/, '');
       sendChat();
     });
     row.appendChild(btn);
@@ -450,7 +451,10 @@ async function handleCommand(text) {
 
   // Выбор категории фильмов
   if (chatState.mode === 'choose_movie_genre') {
-    const genre = MOVIE_GENRES.find(g => g.toLowerCase().includes(lower) || lower.includes(g.replace(/^[^\s]+\s/, '').toLowerCase()));
+    const genre = MOVIE_GENRES.find(g => {
+      const clean = g.replace(/^[^\s]+\s/, '').toLowerCase();
+      return clean === lower || lower.includes(clean);
+    });
     if (genre) {
       chatState.mode = 'idle';
       const cleanGenre = genre.replace(/^[^\s]+\s/, '');
@@ -470,14 +474,16 @@ async function handleCommand(text) {
       }
       return true;
     }
-    addMessage('Не понял категорию 😅 Выбери одну из кнопок выше.', 'assistant');
-    addOptions(MOVIE_GENRES);
+    addMessage('Не понял категорию 😅 Напиши /movies, чтобы выбрать заново.', 'assistant');
     return true;
   }
 
   // Выбор жанра игр
   if (chatState.mode === 'choose_game_genre') {
-    const genre = GAME_GENRES.find(g => g.toLowerCase().includes(lower) || lower.includes(g.replace(/^[^\s]+\s/, '').toLowerCase()));
+    const genre = GAME_GENRES.find(g => {
+      const clean = g.replace(/^[^\s]+\s/, '').toLowerCase();
+      return clean === lower || lower.includes(clean);
+    });
     if (genre) {
       chatState.mode = 'idle';
       const cleanGenre = genre.replace(/^[^\s]+\s/, '');
@@ -495,8 +501,7 @@ async function handleCommand(text) {
       }
       return true;
     }
-    addMessage('Не понял жанр 😅 Выбери один из кнопок выше.', 'assistant');
-    addOptions(GAME_GENRES);
+    addMessage('Не понял жанр 😅 Напиши /games, чтобы выбрать заново.', 'assistant');
     return true;
   }
 
