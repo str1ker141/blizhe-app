@@ -37,6 +37,13 @@ function getUserId() {
   return tgUser?.id ? String(tgUser.id) : "unknown";
 }
 
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 // --- Тема ---
 const THEME_KEY = 'blizhe_theme';
 
@@ -323,14 +330,21 @@ document.getElementById('btn-save-pair').addEventListener('click', () => {
   assistantStart();
 });
 
-// ===== ЧАТ С ЛЮБОВНЫМ КУРАТОРОМ (OpenRouter + Argus) =====
+// ===== ЧАТ С ЛЮБОВНЫМ КУРАТОРОМ =====
 const chatMessages = document.getElementById('chat-messages');
 const chatInput = document.getElementById('chat-input');
 
 function addMessage(text, who = 'assistant') {
   const div = document.createElement('div');
   div.className = `chat-msg ${who}`;
-  div.textContent = text;
+
+  let html = escapeHtml(text)
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/^-\s?(.+)$/gm, '• $1')
+    .replace(/^\*\s?(.+)$/gm, '• $1')
+    .replace(/\n/g, '<br>');
+
+  div.innerHTML = html;
   chatMessages.appendChild(div);
   chatMessages.scrollTop = chatMessages.scrollHeight;
   return div;
@@ -394,7 +408,6 @@ async function handleCommand(text) {
     return true;
   }
 
-  // Всё остальное (включая /movies, /games и т.д.) — идёт в ИИ
   return false;
 }
 
