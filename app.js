@@ -193,7 +193,10 @@ function renderProfile(data) {
 
   document.getElementById('profile-name').textContent = data.botNick || '—';
   document.getElementById('profile-username').textContent = data.username ? '@' + data.username : '—';
-  document.getElementById('profile-bio').textContent = data.bio || '';
+
+  const bioEl = document.getElementById('profile-bio');
+  bioEl.textContent = data.bio || '';
+  bioEl.parentElement.style.display = data.bio ? 'block' : 'none';
 }
 
 // --- Редактирование ---
@@ -252,3 +255,278 @@ window.addEventListener('load', async () => {
     showScreen('welcome');
   }
 });
+
+// ===== ВКЛАДКИ ПРОФИЛЯ =====
+const tabContents = {
+  grid: document.getElementById('tab-grid'),
+  likes: document.getElementById('tab-likes'),
+  private: document.getElementById('tab-private'),
+};
+
+document.querySelectorAll('.tt-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tt-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+
+    Object.values(tabContents).forEach(c => c.style.display = 'none');
+    const key = tab.dataset.tab;
+    if (tabContents[key]) {
+      tabContents[key].style.display = 'flex';
+      tabContents[key].style.flexDirection = 'column';
+      tabContents[key].style.flex = '1';
+      tabContents[key].style.minHeight = '0';
+    }
+  });
+});
+
+// ===== АНКЕТА ПАРЫ =====
+const PAIR_KEY = 'blizhe_pair';
+
+function loadPair() {
+  try { return JSON.parse(localStorage.getItem(PAIR_KEY)) || {}; }
+  catch { return {}; }
+}
+
+function savePair(data) {
+  localStorage.setItem(PAIR_KEY, JSON.stringify(data));
+}
+
+function fillPairForm() {
+  const p = loadPair();
+  document.getElementById('pair-duration').value = p.duration || '';
+  document.getElementById('pair-movies').value = p.movies || '';
+  document.getElementById('pair-games').value = p.games || '';
+}
+
+function hidePairFormIfFilled() {
+  const p = loadPair();
+  if (p.duration && p.movies && p.games) {
+    document.getElementById('pair-form').style.display = 'none';
+    document.getElementById('assistant-chat').style.display = 'flex';
+  }
+}
+
+document.getElementById('btn-save-pair').addEventListener('click', () => {
+  const duration = document.getElementById('pair-duration').value.trim();
+  const movies = document.getElementById('pair-movies').value.trim();
+  const games = document.getElementById('pair-games').value.trim();
+
+  if (!duration || !movies || !games) {
+    showToast('Заполни все поля анкеты 🙏');
+    return;
+  }
+
+  savePair({ duration, movies, games });
+  document.getElementById('pair-form').style.display = 'none';
+  document.getElementById('assistant-chat').style.display = 'flex';
+  showToast('Анкета сохранена ✅');
+  assistantStart();
+});
+
+// ===== ЧАТ С ПОМОЩНИКОМ =====
+const chatMessages = document.getElementById('chat-messages');
+const chatInput = document.getElementById('chat-input');
+
+function addMessage(text, who = 'assistant') {
+  const div = document.createElement('div');
+  div.className = `chat-msg ${who}`;
+  div.textContent = text;
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  return div;
+}
+
+function showTyping() {
+  const typing = document.createElement('div');
+  typing.className = 'chat-msg assistant typing';
+  typing.innerHTML = '<span></span><span></span><span></span>';
+  chatMessages.appendChild(typing);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  return typing;
+}
+
+function removeTyping(el) {
+  if (el && el.parentNode) el.parentNode.removeChild(el);
+}
+
+const assistantQuestions = [
+  'Расскажи, как вы познакомились? 😊',
+  'Какой момент в ваших отношениях самый тёплый?',
+  'Что бы вы хотели сделать вместе в следующем месяце?'
+];
+
+let assistantStep = 0;
+
+function assistantStart() {
+  chatMessages.innerHTML = '';
+  assistantStep = 0;
+
+  const p = loadPair();
+  let greeting = 'Привет! Я твой помощник 💞';
+  if (p.duration) greeting += ` Вы вместе ${p.duration} — это круто!`;
+  if (p.movies) greeting += ` Любимые фильмы: ${p.movies}.`;
+  if (p.games) greeting += ` Любимые игры: ${p.games}.`;
+  greeting += ' Давай пообщаемся.';
+  addMessage(greeting, 'assistant');
+
+  setTimeout(() => {
+    const typing = showTyping();
+    setTimeout(() => {
+      removeTyping(typing);
+      addMessage(assistantQuestions[assistantStep], 'assistant');
+    }, 900);
+  }, 600);
+}
+
+function assistantReply(userText) {
+  assistantStep++;
+
+  if (assistantStep < assistantQuestions.length) {
+    return assistantQuestions[assistantStep];
+  } else {
+    return 'Спасибо за ответы! 💞 Это был последний вопрос. Ты молодец!';
+  }
+}
+
+document.getElementById('btn-chat-send').addEventListener('click', sendChat);
+chatInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') sendChat();
+});
+
+function sendChat() {
+  const text = chatInput.value.trim();
+  if (!text) return;
+
+  addMessage(text, 'user');
+  chatInput.value = '';
+  chatInput.focus();
+
+  if (assistantStep >= assistantQuestions.length) {
+    setTimeout(() => {
+      const typing = showTyping();
+      setTimeout(() => {
+        removeTyping(typing);
+        addMessage('Я уже задал все вопросы 😊 Спасибо за общение!', 'assistant');
+      }, 700);
+    }, 300);
+    return;
+  }
+
+  setTimeout(() => {
+    const typing = showTyping();
+    setTimeout(() => {
+      removeTyping(typing);
+      addMessage(assistantReply(text), 'assistant');
+    }, 900);
+  }, 300);
+}
+
+// ===== ФОТО ВО ВКЛАДКЕ "СЕРДЕЧКО" =====
+const PHOTO_KEY = 'blizhe_photos';
+const MAX_PHOTO_WIDTH = 800;
+const JPEG_QUALITY = 0.7;
+const MAX_PHOTOS = 9;
+
+function loadPhotos() {
+  try { return JSON.parse(localStorage.getItem(PHOTO_KEY)) || []; }
+  catch { return []; }
+}
+
+function savePhotos(list) {
+  localStorage.setItem(PHOTO_KEY, JSON.stringify(list));
+}
+
+function compressImage(file, maxWidth = MAX_PHOTO_WIDTH, quality = JPEG_QUALITY) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width;
+        let h = img.height;
+
+        if (w > maxWidth) {
+          h = Math.round(h * maxWidth / w);
+          w = maxWidth;
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve(dataUrl);
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderPhotos() {
+  const grid = document.getElementById('photo-grid');
+  const photos = loadPhotos();
+
+  if (!photos.length) {
+    grid.innerHTML = '<p class="photo-empty">Пока нет фото. Добавь первое 📷</p>';
+    return;
+  }
+
+  grid.innerHTML = photos.map((src, i) => `
+    <div class="photo-item">
+      <img src="${src}" alt="photo">
+      <button class="photo-remove" data-index="${i}">✕</button>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('.photo-remove').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.index, 10);
+      const list = loadPhotos();
+      list.splice(idx, 1);
+      savePhotos(list);
+      renderPhotos();
+      showToast('Фото удалено');
+    });
+  });
+}
+
+document.getElementById('btn-add-photo').addEventListener('click', () => {
+  const list = loadPhotos();
+  if (list.length >= MAX_PHOTOS) {
+    showToast(`Максимум ${MAX_PHOTOS} фото`);
+    return;
+  }
+  document.getElementById('photo-file').click();
+});
+
+document.getElementById('photo-file').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  showToast('Сжимаю фото...');
+
+  try {
+    const compressed = await compressImage(file);
+    const list = loadPhotos();
+    list.push(compressed);
+    savePhotos(list);
+    renderPhotos();
+    showToast('Фото добавлено ✅');
+  } catch (err) {
+    showToast('Не удалось обработать фото 😔');
+  }
+
+  e.target.value = '';
+});
+
+renderPhotos();
+
+// При загрузке — заполнить форму и скрыть её, если уже заполнена
+fillPairForm();
+hidePairFormIfFilled();
+if (loadPair().duration) assistantStart();
