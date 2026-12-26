@@ -323,7 +323,7 @@ document.getElementById('btn-save-pair').addEventListener('click', () => {
   assistantStart();
 });
 
-// ===== ЧАТ С ЛЮБОВНЫМ КУРАТОРОМ (FreeTheAI) =====
+// ===== ЧАТ С ЛЮБОВНЫМ КУРАТОРОМ (OpenRouter + Argus) =====
 const chatMessages = document.getElementById('chat-messages');
 const chatInput = document.getElementById('chat-input');
 
@@ -361,13 +361,42 @@ async function askAgent(message) {
 
 function assistantStart() {
   chatMessages.innerHTML = '';
-  addMessage('Привет! Я твой любовный куратор 💞 Давай пообщаемся — спроси меня о чём-нибудь.', 'assistant');
+  addMessage('Привет! Я твой любовный куратор 💞 Напиши /help, чтобы увидеть команды.', 'assistant');
 }
 
 document.getElementById('btn-chat-send').addEventListener('click', sendChat);
 chatInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') sendChat();
 });
+
+// --- Команды (локально только /help и /reset, остальное — в ИИ) ---
+async function handleCommand(text) {
+  const lower = text.toLowerCase().trim();
+
+  if (lower === '/help') {
+    addMessage(
+      'Команды:\n' +
+      '/help — список команд\n' +
+      '/games — идеи игр для пары\n' +
+      '/movies — идеи фильмов\n' +
+      '/questions — вопросы для сближения\n' +
+      '/date — идеи для свидания\n' +
+      '/reset — очистить чат\n\n' +
+      'А ещё просто пиши мне — я любовный куратор 💞',
+      'assistant'
+    );
+    return true;
+  }
+
+  if (lower === '/reset') {
+    chatMessages.innerHTML = '';
+    addMessage('Чат очищен ✨ Давай начнём заново.', 'assistant');
+    return true;
+  }
+
+  // Всё остальное (включая /movies, /games и т.д.) — идёт в ИИ
+  return false;
+}
 
 async function sendChat() {
   const text = chatInput.value.trim();
@@ -376,6 +405,9 @@ async function sendChat() {
   addMessage(text, 'user');
   chatInput.value = '';
   chatInput.focus();
+
+  const handled = await handleCommand(text);
+  if (handled) return;
 
   const typing = showTyping();
   try {
