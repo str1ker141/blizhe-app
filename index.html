@@ -2,7 +2,8 @@
 <html lang="ru" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#7c5cff">
   <title>Ближе — приложение</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -10,12 +11,10 @@
 <body>
   <div id="app">
 
-    <!-- Лоадер -->
     <div id="loader" class="loader hidden">
       <div class="spinner"></div>
     </div>
 
-    <!-- Тост -->
     <div id="toast" class="toast"></div>
 
     <!-- Приветствие -->
@@ -86,10 +85,54 @@
           <div class="tt-info">
             <h2 id="profile-name">—</h2>
             <p class="tt-username" id="profile-username">—</p>
-            <p class="tt-bio" id="profile-bio"></p>
+            <p class="tt-bio"><span class="tt-bio-label">Описание</span><span id="profile-bio"></span></p>
+          </div>
+          <div class="avatar tt-avatar" id="profile-avatar">?</div>
+        </div>
+
+        <div class="tt-tabs">
+          <button class="tt-tab active" data-tab="grid">⊞</button>
+          <button class="tt-tab" data-tab="likes">♡</button>
+          <button class="tt-tab" data-tab="private">🔒</button>
+        </div>
+
+        <!-- Вкладка "Сетка" -->
+        <div class="tt-tab-content" id="tab-grid">
+          <div class="pair-form" id="pair-form">
+            <div class="form-group">
+              <label>Сколько вы уже вместе?</label>
+              <input type="text" id="pair-duration" placeholder="Например: 2 года 3 месяца">
+            </div>
+            <div class="form-group">
+              <label>Любимые фильмы</label>
+              <input type="text" id="pair-movies" placeholder="Например: Интерстеллар, Начало">
+            </div>
+            <div class="form-group">
+              <label>Любимые игры</label>
+              <input type="text" id="pair-games" placeholder="Например: Minecraft, The Witcher">
+            </div>
+            <button class="btn btn-primary btn-small" id="btn-save-pair">Сохранить</button>
           </div>
 
-          <div class="avatar tt-avatar" id="profile-avatar">?</div>
+          <div class="assistant-chat" id="assistant-chat" style="display:none;">
+            <div class="chat-messages" id="chat-messages"></div>
+            <div class="chat-input-row">
+              <input type="text" id="chat-input" placeholder="Напиши сообщение...">
+              <button class="btn btn-primary btn-small" id="btn-chat-send">→</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Вкладка "Сердечко": фото -->
+        <div class="tt-tab-content" id="tab-likes" style="display:none;">
+          <div class="photo-grid" id="photo-grid"></div>
+          <input type="file" id="photo-file" accept="image/*" hidden>
+          <button class="btn btn-primary btn-small" id="btn-add-photo">📷 Добавить фото</button>
+        </div>
+
+        <!-- Вкладка "Замок" -->
+        <div class="tt-tab-content" id="tab-private" style="display:none;">
+          <p class="tt-empty">Пока пусто ✨</p>
         </div>
       </div>
     </section>
