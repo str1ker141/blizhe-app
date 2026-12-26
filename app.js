@@ -383,7 +383,29 @@ chatInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') sendChat();
 });
 
-// --- Команды ---
+// --- Категории фильмов и игр ---
+const MOVIE_GENRES = ['Комедии', 'Драмы', 'Фантастика', 'Ужасы', 'Романтика', 'Аниме'];
+const GAME_GENRES = ['Кооп', 'Соревновательные', 'Головоломки', 'Сюжетные', 'Хорроры'];
+
+let chatState = { mode: 'idle' };
+
+function addOptions(options) {
+  const row = document.createElement('div');
+  row.className = 'chat-options';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'chat-option';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => {
+      chatInput.value = opt;
+      sendChat();
+    });
+    row.appendChild(btn);
+  });
+  chatMessages.appendChild(row);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
 async function handleCommand(text) {
   const lower = text.toLowerCase().trim();
 
@@ -407,6 +429,67 @@ async function handleCommand(text) {
   if (lower === '/reset') {
     chatMessages.innerHTML = '';
     addMessage('Чат очищен ✨ Давай начнём заново.', 'assistant');
+    return true;
+  }
+
+  if (lower === '/movies' || lower === 'фильмы') {
+    addMessage('Выбери категорию фильмов 🎬', 'assistant');
+    addOptions(MOVIE_GENRES);
+    chatState.mode = 'choose_movie_genre';
+    return true;
+  }
+
+  if (lower === '/games' || lower === 'игры' || lower === 'во что поиграть') {
+    addMessage('Выбери жанр игр 🎮', 'assistant');
+    addOptions(GAME_GENRES);
+    chatState.mode = 'choose_game_genre';
+    return true;
+  }
+
+  // Выбор категории фильмов
+  if (chatState.mode === 'choose_movie_genre') {
+    const genre = MOVIE_GENRES.find(g => g.toLowerCase() === lower);
+    if (genre) {
+      chatState.mode = 'idle';
+      const typing = showTyping();
+      try {
+        const reply = await askAgent(
+          `Подбери 6-7 фильмов в жанре «${genre}» для просмотра вдвоём. ` +
+          `Для каждого фильма укажи название, год и оценку IMDb (например: 8.5). Кратко, списком.`
+        );
+        removeTyping(typing);
+        addMessage(reply, 'assistant');
+      } catch {
+        removeTyping(typing);
+        addMessage('Не удалось получить ответ 😔 Попробуй позже.', 'assistant');
+      }
+      return true;
+    }
+    addMessage('Не понял категорию 😅 Выбери одну из: ' + MOVIE_GENRES.join(', '), 'assistant');
+    addOptions(MOVIE_GENRES);
+    return true;
+  }
+
+  // Выбор жанра игр
+  if (chatState.mode === 'choose_game_genre') {
+    const genre = GAME_GENRES.find(g => g.toLowerCase() === lower);
+    if (genre) {
+      chatState.mode = 'idle';
+      const typing = showTyping();
+      try {
+        const reply = await askAgent(
+          `Подбери 6-7 игр в жанре «${genre}» для игры вдвоём. Кратко, списком.`
+        );
+        removeTyping(typing);
+        addMessage(reply, 'assistant');
+      } catch {
+        removeTyping(typing);
+        addMessage('Не удалось получить ответ 😔 Попробуй позже.', 'assistant');
+      }
+      return true;
+    }
+    addMessage('Не понял жанр 😅 Выбери один из: ' + GAME_GENRES.join(', '), 'assistant');
+    addOptions(GAME_GENRES);
     return true;
   }
 
