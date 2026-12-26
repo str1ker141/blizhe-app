@@ -634,6 +634,7 @@ html, body, #app, .screen, .form-group input, .form-group textarea, .btn, .topba
   line-height: 1.4;
   word-wrap: break-word;
   overflow-wrap: break-word;
+  text-align: left;
 }
 
 .chat-msg.assistant {
@@ -642,6 +643,7 @@ html, body, #app, .screen, .form-group input, .form-group textarea, .btn, .topba
   color: var(--text);
   align-self: flex-start;
   border-bottom-left-radius: 4px;
+  text-align: left;
 }
 
 .chat-msg.user {
@@ -649,6 +651,7 @@ html, body, #app, .screen, .form-group input, .form-group textarea, .btn, .topba
   color: #fff;
   align-self: flex-end;
   border-bottom-right-radius: 4px;
+  text-align: left;
 }
 
 .chat-input-row {
@@ -747,21 +750,15 @@ html, body, #app, .screen, .form-group input, .form-group textarea, .btn, .topba
   box-shadow: 0 6px 16px rgba(124, 92, 255, 0.25);
 }
 
-.chat-option:hover::before {
-  opacity: 1;
-}
+.chat-option:hover::before { opacity: 1; }
 
-.chat-option:active {
-  transform: scale(0.95);
-}
+.chat-option:active { transform: scale(0.95); }
 
 [data-theme="dark"] .chat-option {
   background: linear-gradient(135deg, var(--card), #1f1f29);
 }
 
-[data-theme="dark"] .chat-option:hover {
-  color: #fff;
-}
+[data-theme="dark"] .chat-option:hover { color: #fff; }
 
 /* ===== ФОТО ВО ВКЛАДКЕ "СЕРДЕЧКО" ===== */
 .photo-grid {
