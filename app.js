@@ -384,8 +384,8 @@ chatInput.addEventListener('keydown', (e) => {
 });
 
 // --- Категории фильмов и игр ---
-const MOVIE_GENRES = ['Комедии', 'Драмы', 'Фантастика', 'Ужасы', 'Романтика', 'Аниме'];
-const GAME_GENRES = ['Кооп', 'Соревновательные', 'Головоломки', 'Сюжетные', 'Хорроры'];
+const MOVIE_GENRES = ['🎭 Комедии', '💔 Драмы', '🚀 Фантастика', '👻 Ужасы', '💕 Романтика', '🌸 Аниме'];
+const GAME_GENRES = ['🤝 Кооп', '⚔️ Соревновательные', '🧩 Головоломки', '📖 Сюжетные', '👻 Хорроры'];
 
 let chatState = { mode: 'idle' };
 
@@ -397,7 +397,9 @@ function addOptions(options) {
     btn.className = 'chat-option';
     btn.textContent = opt;
     btn.addEventListener('click', () => {
-      chatInput.value = opt;
+      // Удаляем все кнопки категорий из чата
+      document.querySelectorAll('.chat-options').forEach(el => el.remove());
+      chatInput.value = opt.replace(/^[^\s]+\s/, ''); // убираем эмодзи
       sendChat();
     });
     row.appendChild(btn);
@@ -448,13 +450,14 @@ async function handleCommand(text) {
 
   // Выбор категории фильмов
   if (chatState.mode === 'choose_movie_genre') {
-    const genre = MOVIE_GENRES.find(g => g.toLowerCase() === lower);
+    const genre = MOVIE_GENRES.find(g => g.toLowerCase().includes(lower) || lower.includes(g.replace(/^[^\s]+\s/, '').toLowerCase()));
     if (genre) {
       chatState.mode = 'idle';
+      const cleanGenre = genre.replace(/^[^\s]+\s/, '');
       const typing = showTyping();
       try {
         const reply = await askAgent(
-          `Подбери 6-7 фильмов в жанре «${genre}» для просмотра вдвоём. ` +
+          `Подбери 6-7 фильмов в жанре «${cleanGenre}» для просмотра вдвоём. ` +
           `Оформи НУМЕРОВАННЫМ списком (1., 2., 3. ...). ` +
           `Для каждого фильма: название, год и оценка IMDb со звёздочкой (например: ⭐ 8.5). ` +
           `Без вступлений и лишних слов.`
@@ -467,20 +470,21 @@ async function handleCommand(text) {
       }
       return true;
     }
-    addMessage('Не понял категорию 😅 Выбери одну из: ' + MOVIE_GENRES.join(', '), 'assistant');
+    addMessage('Не понял категорию 😅 Выбери одну из кнопок выше.', 'assistant');
     addOptions(MOVIE_GENRES);
     return true;
   }
 
   // Выбор жанра игр
   if (chatState.mode === 'choose_game_genre') {
-    const genre = GAME_GENRES.find(g => g.toLowerCase() === lower);
+    const genre = GAME_GENRES.find(g => g.toLowerCase().includes(lower) || lower.includes(g.replace(/^[^\s]+\s/, '').toLowerCase()));
     if (genre) {
       chatState.mode = 'idle';
+      const cleanGenre = genre.replace(/^[^\s]+\s/, '');
       const typing = showTyping();
       try {
         const reply = await askAgent(
-          `Подбери 6-7 игр в жанре «${genre}» для игры вдвоём. ` +
+          `Подбери 6-7 игр в жанре «${cleanGenre}» для игры вдвоём. ` +
           `Оформи НУМЕРОВАННЫМ списком (1., 2., 3. ...). Без вступлений.`
         );
         removeTyping(typing);
@@ -491,7 +495,7 @@ async function handleCommand(text) {
       }
       return true;
     }
-    addMessage('Не понял жанр 😅 Выбери один из: ' + GAME_GENRES.join(', '), 'assistant');
+    addMessage('Не понял жанр 😅 Выбери один из кнопок выше.', 'assistant');
     addOptions(GAME_GENRES);
     return true;
   }
