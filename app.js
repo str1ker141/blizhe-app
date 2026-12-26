@@ -323,7 +323,7 @@ document.getElementById('btn-save-pair').addEventListener('click', () => {
   assistantStart();
 });
 
-// ===== ЧАТ С ПОМОЩНИКОМ =====
+// ===== ЧАТ С ЛЮБОВНЫМ КУРАТОРОМ (FreeTheAI) =====
 const chatMessages = document.getElementById('chat-messages');
 const chatInput = document.getElementById('chat-input');
 
@@ -349,43 +349,19 @@ function removeTyping(el) {
   if (el && el.parentNode) el.parentNode.removeChild(el);
 }
 
-const assistantQuestions = [
-  'Расскажи, как вы познакомились? 😊',
-  'Какой момент в ваших отношениях самый тёплый?',
-  'Что бы вы хотели сделать вместе в следующем месяце?'
-];
-
-let assistantStep = 0;
+async function askAgent(message) {
+  const resp = await fetch(`${API_URL}/api/agent`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message }),
+  });
+  const data = await resp.json();
+  return data.reply || 'Не удалось получить ответ 😔';
+}
 
 function assistantStart() {
   chatMessages.innerHTML = '';
-  assistantStep = 0;
-
-  const p = loadPair();
-  let greeting = 'Привет! Я твой помощник 💞';
-  if (p.duration) greeting += ` Вы вместе ${p.duration} — это круто!`;
-  if (p.movies) greeting += ` Любимые фильмы: ${p.movies}.`;
-  if (p.games) greeting += ` Любимые игры: ${p.games}.`;
-  greeting += ' Давай пообщаемся.';
-  addMessage(greeting, 'assistant');
-
-  setTimeout(() => {
-    const typing = showTyping();
-    setTimeout(() => {
-      removeTyping(typing);
-      addMessage(assistantQuestions[assistantStep], 'assistant');
-    }, 900);
-  }, 600);
-}
-
-function assistantReply(userText) {
-  assistantStep++;
-
-  if (assistantStep < assistantQuestions.length) {
-    return assistantQuestions[assistantStep];
-  } else {
-    return 'Спасибо за ответы! 💞 Это был последний вопрос. Ты молодец!';
-  }
+  addMessage('Привет! Я твой любовный куратор 💞 Давай пообщаемся — спроси меня о чём-нибудь.', 'assistant');
 }
 
 document.getElementById('btn-chat-send').addEventListener('click', sendChat);
@@ -393,7 +369,7 @@ chatInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') sendChat();
 });
 
-function sendChat() {
+async function sendChat() {
   const text = chatInput.value.trim();
   if (!text) return;
 
@@ -401,27 +377,18 @@ function sendChat() {
   chatInput.value = '';
   chatInput.focus();
 
-  if (assistantStep >= assistantQuestions.length) {
-    setTimeout(() => {
-      const typing = showTyping();
-      setTimeout(() => {
-        removeTyping(typing);
-        addMessage('Я уже задал все вопросы 😊 Спасибо за общение!', 'assistant');
-      }, 700);
-    }, 300);
-    return;
+  const typing = showTyping();
+  try {
+    const reply = await askAgent(text);
+    removeTyping(typing);
+    addMessage(reply, 'assistant');
+  } catch {
+    removeTyping(typing);
+    addMessage('Не удалось получить ответ 😔 Попробуй позже.', 'assistant');
   }
-
-  setTimeout(() => {
-    const typing = showTyping();
-    setTimeout(() => {
-      removeTyping(typing);
-      addMessage(assistantReply(text), 'assistant');
-    }, 900);
-  }, 300);
 }
 
-// ===== ФОТО ВО ВКЛАДКЕ "СЕРДЕЧКО" =====
+// ===== ФОТО =====
 const PHOTO_KEY = 'blizhe_photos';
 const MAX_PHOTO_WIDTH = 800;
 const JPEG_QUALITY = 0.7;
@@ -526,7 +493,7 @@ document.getElementById('photo-file').addEventListener('change', async (e) => {
 
 renderPhotos();
 
-// При загрузке — заполнить форму и скрыть её, если уже заполнена
+// При загрузке
 fillPairForm();
 hidePairFormIfFilled();
 if (loadPair().duration) assistantStart();
