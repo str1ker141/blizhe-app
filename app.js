@@ -452,7 +452,6 @@ async function handleCommand(text) {
     return true;
   }
 
-  // /movies → Rave (один раз), потом жанры
   if (lower === '/movies' || lower === 'фильмы') {
     if (!chatState.raveShown) {
       addMessage(RAVE_TEXT, 'assistant');
@@ -477,7 +476,6 @@ async function handleCommand(text) {
     return true;
   }
 
-  // Выбор категории фильмов → потом «возраст»
   if (chatState.mode === 'choose_movie_genre') {
     const genre = MOVIE_GENRES.find(g => {
       const clean = g.replace(/^[^\s]+\s/, '').toLowerCase();
@@ -494,7 +492,6 @@ async function handleCommand(text) {
     return true;
   }
 
-  // Выбор возраста фильмов
   if (chatState.mode === 'choose_movie_year') {
     const yearOpt = YEAR_OPTIONS.find(y => {
       const clean = y.label.replace(/^[^\s]+\s/, '').toLowerCase();
@@ -524,7 +521,6 @@ async function handleCommand(text) {
     return true;
   }
 
-  // Выбор жанра игр
   if (chatState.mode === 'choose_game_genre') {
     const genre = GAME_GENRES.find(g => {
       const clean = g.replace(/^[^\s]+\s/, '').toLowerCase();
@@ -576,19 +572,18 @@ async function sendChat() {
   }
 }
 
-// ===== ФОТО =====
+// ===== ФОТО НА ДОСКЕ =====
 const PHOTO_KEY = 'blizhe_photos';
 const MAX_PHOTO_WIDTH = 800;
 const JPEG_QUALITY = 0.7;
-const MAX_PHOTOS = 9;
 
 function loadPhotos() {
-  try { return JSON.parse(localStorage.getItem(PHOTO_KEY)) || []; }
-  catch { return []; }
+  try { return JSON.parse(localStorage.getItem(PHOTO_KEY)) || {}; }
+  catch { return {}; }
 }
 
-function savePhotos(list) {
-  localStorage.setItem(PHOTO_KEY, JSON.stringify(list));
+function savePhotos(obj) {
+  localStorage.setItem(PHOTO_KEY, JSON.stringify(obj));
 }
 
 function compressImage(file, maxWidth = MAX_PHOTO_WIDTH, quality = JPEG_QUALITY) {
@@ -623,53 +618,46 @@ function compressImage(file, maxWidth = MAX_PHOTO_WIDTH, quality = JPEG_QUALITY)
 }
 
 function renderPhotos() {
-  const grid = document.getElementById('photo-grid');
   const photos = loadPhotos();
+  document.querySelectorAll('.polaroid').forEach(el => {
+    const slot = el.dataset.slot;
+    const photoBox = el.querySelector('.polaroid-photo');
+    const src = photos[slot];
 
-  if (!photos.length) {
-    grid.innerHTML = '<p class="photo-empty">Пока нет фото. Добавь первое 📷</p>';
-    return;
-  }
+    photoBox.classList.remove('empty');
+    el.classList.remove('has-photo');
 
-  grid.innerHTML = photos.map((src, i) => `
-    <div class="photo-item">
-      <img src="${src}" alt="photo">
-      <button class="photo-remove" data-index="${i}">✕</button>
-    </div>
-  `).join('');
-
-  grid.querySelectorAll('.photo-remove').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const idx = parseInt(btn.dataset.index, 10);
-      const list = loadPhotos();
-      list.splice(idx, 1);
-      savePhotos(list);
-      renderPhotos();
-      showToast('Фото удалено');
-    });
+    if (src) {
+      photoBox.innerHTML = `<img src="${src}" alt="photo">`;
+      el.classList.add('has-photo');
+    } else {
+      photoBox.innerHTML = '';
+      photoBox.classList.add('empty');
+    }
   });
 }
 
-document.getElementById('btn-add-photo').addEventListener('click', () => {
-  const list = loadPhotos();
-  if (list.length >= MAX_PHOTOS) {
-    showToast(`Максимум ${MAX_PHOTOS} фото`);
-    return;
-  }
-  document.getElementById('photo-file').click();
+document.querySelectorAll('.polaroid').forEach(el => {
+  el.addEventListener('click', () => {
+    const slot = el.dataset.slot;
+    const input = document.getElementById('photo-file');
+    input.dataset.slot = slot;
+    input.click();
+  });
 });
 
 document.getElementById('photo-file').addEventListener('change', async (e) => {
   const file = e.target.files[0];
-  if (!file) return;
+  const slot = e.target.dataset.slot;
+  if (!file || slot === undefined) return;
 
   showToast('Сжимаю фото...');
 
   try {
     const compressed = await compressImage(file);
-    const list = loadPhotos();
-    list.push(compressed);
-    savePhotos(list);
+    const photos = loadPhotos();
+    photos[slot] = compressed;
+    savePhotos(photos);
     renderPhotos();
     showToast('Фото добавлено ✅');
   } catch (err) {
