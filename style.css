@@ -634,8 +634,6 @@ html, body, #app, .screen, .form-group input, .form-group textarea, .btn, .topba
   line-height: 1.4;
   word-wrap: break-word;
   overflow-wrap: break-word;
-  max-height: 300px;
-  overflow-y: auto;
 }
 
 .chat-msg.assistant {
